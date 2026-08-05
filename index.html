@@ -1,0 +1,1831 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alrío — Proyecto Inmobiliario</title>
+
+  <!-- Google Font: Josefin Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    @font-face {
+      font-family: "Ogg Medium";
+      src: url("https://dcym8fthxf5uu.cloudfront.net/fonts/247a073c-29f5-4a89-aa3a-741020f346fc/OggText-Medium.woff2") format("woff2");
+      font-weight: 500;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* PALETA DE COLORES ALRÍO */
+    :root {
+      --alrio-gris: #292929;
+      --alrio-verde: #3c4d45;
+      --alrio-beige: #e3d1b3;
+      --alrio-hueso: #f7f1e3;
+      
+      --font-abramo: "Ogg Medium", Georgia, serif;
+      --font-josefin: 'Josefin Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    /* PUNTO 1: OCULTAR SCROLLBARS EN TODO EL DOCUMENTO MANTENIENDO FUNCIONALIDAD DE SCROLL */
+    html, body, div, section, article, main, aside, nav {
+      scrollbar-width: none !important;
+      -ms-overflow-style: none !important;
+    }
+
+    html::-webkit-scrollbar, 
+    body::-webkit-scrollbar, 
+    div::-webkit-scrollbar, 
+    section::-webkit-scrollbar, 
+    article::-webkit-scrollbar, 
+    iframe::-webkit-scrollbar {
+      display: none !important;
+      width: 0 !important;
+      height: 0 !important;
+      background: transparent !important;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      width: 100%;
+      background-color: var(--alrio-verde);
+      color: #ffffff;
+      font-family: var(--font-josefin);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    body.locked {
+      overflow: hidden;
+    }
+
+    /* PUNTO 5: ANIMACIÓN DE REVELADO PULCRA, ELEGANTE Y FLUIDA (SIN PARPADEOS NI BUGS) */
+    .reveal-on-scroll {
+      opacity: 0;
+      transform: translateY(35px) scale(0.98);
+      transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: opacity, transform;
+    }
+
+    .reveal-on-scroll.revealed {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* FONDO AMBIENTAL ATARDECER */
+    .body-bg {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      object-fit: cover;
+      z-index: 0;
+      filter: brightness(0.6) contrast(1.05) blur(6px);
+      transform: scale(1.08);
+    }
+
+    main.site-shell {
+      position: relative;
+      width: 100%;
+      z-index: 1;
+    }
+
+    /* -------------------------------------------------------------
+       1. HERO CINEMÁTICO
+       ------------------------------------------------------------- */
+    section.hero-section {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    div.stage {
+      position: relative;
+      width: 94vw;
+      height: 94vh;
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
+      border: 1px solid var(--alrio-beige);
+      background: var(--alrio-gris);
+    }
+
+    div.world {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    /* IMÁGENES OSCURAS */
+    .scene-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      pointer-events: none;
+      will-change: transform, opacity;
+      filter: brightness(0.55) contrast(1.1);
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease-out;
+    }
+
+    .img-fachada { z-index: 4; }
+    .img-lobby   { z-index: 3; }
+    .img-apto    { z-index: 2; }
+    .img-oficina { z-index: 1; }
+
+    header.site-header {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.8rem 2.8rem;
+      background: transparent;
+      pointer-events: auto;
+    }
+
+    a.site-logo-link {
+      display: flex;
+      align-items: center;
+      text-decoration: none;
+      z-index: 105;
+    }
+
+    img.site-logo-img {
+      height: 34px;
+      width: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 2px 8px rgba(0,0,0,0.6));
+    }
+
+    /* GRUPO DERECHA HEADER */
+    .header-actions-right {
+      display: flex;
+      align-items: center;
+      gap: 1.2rem;
+      z-index: 105;
+    }
+
+    .hamburger-btn {
+      display: flex;
+      width: 44px;
+      height: 44px;
+      background: rgba(41, 41, 41, 0.85);
+      border: 1px solid var(--alrio-beige);
+      border-radius: 50%;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 5px;
+      padding: 0;
+      transition: all 0.3s ease;
+    }
+
+    .hamburger-btn span {
+      display: block;
+      width: 18px;
+      height: 2px;
+      background-color: var(--alrio-beige);
+      border-radius: 2px;
+      transition: all 0.35s cubic-bezier(0.77, 0, 0.175, 1);
+    }
+
+    .hamburger-btn.is-active {
+      background: var(--alrio-beige);
+      border-color: #ffffff;
+    }
+
+    .hamburger-btn.is-active span {
+      background-color: var(--alrio-gris);
+    }
+
+    .hamburger-btn.is-active span:nth-child(1) {
+      transform: translateY(7px) rotate(45deg);
+    }
+
+    .hamburger-btn.is-active span:nth-child(2) {
+      opacity: 0;
+      transform: scaleX(0);
+    }
+
+    .hamburger-btn.is-active span:nth-child(3) {
+      transform: translateY(-7px) rotate(-45deg);
+    }
+
+    button.language-switcher {
+      background: rgba(41, 41, 41, 0.82);
+      border: 1px solid var(--alrio-beige);
+      border-radius: 25px;
+      padding: 0.5rem 1.25rem;
+      color: #ffffff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.82rem;
+      font-family: var(--font-josefin);
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.35);
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    button.language-switcher:hover {
+      background: var(--alrio-beige);
+      color: var(--alrio-gris);
+      box-shadow: 0 6px 20px rgba(227, 209, 179, 0.35);
+      transform: translateY(-2px);
+    }
+
+    button.language-switcher .globe-icon-small {
+      width: 14px;
+      height: 14px;
+      fill: currentColor;
+    }
+
+    /* EXPANSIÓN CIRCULAR RIPPLE MENU */
+    .nav-menu-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 99;
+      background: rgba(22, 24, 30, 0.96);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 2rem;
+      
+      --x: 90%;
+      --y: 5%;
+
+      clip-path: circle(0% at var(--x) var(--y));
+      transition: clip-path 0.65s cubic-bezier(0.77, 0, 0.175, 1);
+      pointer-events: none;
+    }
+
+    .nav-menu-overlay.is-active {
+      clip-path: circle(150% at var(--x) var(--y));
+      pointer-events: auto;
+    }
+
+    .overlay-nav-links {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2.2rem;
+    }
+
+    .overlay-nav-links a {
+      color: #ffffff;
+      font-family: var(--font-josefin);
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: color 0.3s ease, transform 0.3s ease;
+    }
+
+    .overlay-nav-links a:hover {
+      color: var(--alrio-beige);
+      transform: scale(1.05);
+    }
+
+    /* OVERLAY DEL HERO */
+    div.story-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      pointer-events: none;
+      padding: 6rem 3.5rem 3.5rem 3.5rem;
+      text-align: left;
+    }
+
+    .story-hero {
+      margin-top: auto;
+      margin-bottom: 1.5rem;
+      max-width: 750px;
+    }
+
+    .hero-title-wrapper {
+      margin-bottom: 1rem;
+      display: inline-block;
+    }
+
+    .hero-title-img {
+      max-height: 88px;
+      width: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 4px 15px rgba(0, 0, 0, 0.9));
+    }
+
+    /* PUNTO 4: TEXTO SECUNDARIO MÁS GRANDE EN EL HERO */
+    .hero-subtitle {
+      font-size: clamp(1.15rem, 1.6vw, 1.5rem);
+      font-weight: 400;
+      font-family: var(--font-josefin);
+      color: #ffffff;
+      max-width: 620px;
+      line-height: 1.55;
+      padding: 0;
+      background: transparent;
+      border: none;
+      text-shadow: 0 3px 12px rgba(0, 0, 0, 0.9);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .hero-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-start;
+      gap: 0.75rem;
+      margin-top: 1.8rem;
+      pointer-events: auto;
+    }
+
+    .hero-pill {
+      background: rgba(41, 41, 41, 0.85);
+      border: 1px solid var(--alrio-beige);
+      padding: 0.6rem 1.3rem;
+      border-radius: 30px;
+      font-size: 0.85rem;
+      font-family: var(--font-josefin);
+      color: #ffffff;
+      backdrop-filter: blur(14px);
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .hero-pill:hover {
+      background: rgba(227, 209, 179, 0.3);
+      transform: translateY(-2px);
+    }
+
+    .hero-pill.active {
+      background: var(--alrio-beige);
+      color: var(--alrio-gris);
+      font-weight: 600;
+    }
+
+    /* -------------------------------------------------------------
+       2. SLIDER DE VIDEOS
+       ------------------------------------------------------------- */
+    section.featured-banner {
+      position: relative;
+      width: 100%;
+      min-height: 90vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2.5rem 1rem;
+    }
+
+    .banner-container {
+      position: relative;
+      width: 100%;
+      max-width: 1380px;
+      height: 80vh;
+      min-height: 540px;
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
+      border: 1px solid var(--alrio-beige);
+      background: #000;
+    }
+
+    .banner-slide {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.8s ease, visibility 0.8s ease;
+    }
+
+    .banner-slide.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .banner-slide video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: brightness(0.75);
+    }
+
+    .banner-overlay {
+      position: absolute;
+      bottom: 3.5rem;
+      left: 3.5rem;
+      max-width: 700px;
+      z-index: 10;
+      padding-right: 1.5rem;
+      pointer-events: none;
+    }
+
+    /* PUNTO 4: TEXTO SECUNDARIO MÁS GRANDE */
+    .banner-tag {
+      font-size: 1rem;
+      font-family: var(--font-josefin);
+      color: var(--alrio-beige);
+      margin-bottom: 0.6rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .banner-title {
+      font-family: var(--font-josefin);
+      font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+      font-weight: 600;
+      line-height: 1.25;
+      color: #ffffff;
+      text-shadow: 0 4px 18px rgba(0,0,0,0.85);
+    }
+
+    .banner-dots {
+      position: absolute;
+      bottom: 3rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 0.85rem;
+      align-items: center;
+      z-index: 10;
+    }
+
+    .banner-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.4);
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .banner-dot.active {
+      width: 14px;
+      height: 14px;
+      background: var(--alrio-beige);
+      box-shadow: 0 0 0 3px rgba(227, 209, 179, 0.3);
+    }
+
+    /* -------------------------------------------------------------
+       3. NOVEDADES
+       ------------------------------------------------------------- */
+    section.news-section {
+      width: 100%;
+      max-width: 1380px;
+      margin: 4rem auto 5rem auto;
+      padding: 0 1rem;
+    }
+
+    .news-section-title {
+      font-family: var(--font-abramo);
+      font-size: clamp(2.2rem, 3.8vw, 3.2rem);
+      margin-bottom: 2.5rem;
+      color: #ffffff;
+      text-align: center;
+    }
+
+    .news-banner-frame {
+      position: relative;
+      width: 100%;
+      min-height: 380px;
+      border-radius: 24px;
+      overflow: hidden;
+      background: rgba(41, 41, 41, 0.92);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--alrio-beige);
+      padding: 4.5rem 3.5rem;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 3rem;
+      flex-wrap: wrap;
+    }
+
+    .news-banner-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.35;
+      filter: brightness(0.75);
+      pointer-events: none;
+    }
+
+    .news-banner-content {
+      position: relative;
+      z-index: 5;
+      max-width: 720px;
+    }
+
+    .news-banner-tag {
+      font-size: 0.95rem;
+      letter-spacing: 0.14em;
+      color: var(--alrio-beige);
+      text-transform: uppercase;
+      font-family: var(--font-josefin);
+      font-weight: 600;
+      margin-bottom: 0.6rem;
+    }
+
+    .news-banner-headline {
+      font-family: var(--font-josefin);
+      font-size: clamp(1.6rem, 3vw, 2.3rem);
+      line-height: 1.3;
+      color: #ffffff;
+      margin-bottom: 1rem;
+    }
+
+    /* PUNTO 4: TEXTO SECUNDARIO MÁS GRANDE */
+    .news-banner-desc {
+      font-size: 1.15rem;
+      color: rgba(255, 255, 255, 0.95);
+      line-height: 1.6;
+    }
+
+    .news-banner-action {
+      position: relative;
+      z-index: 5;
+    }
+
+    .btn-register-trigger {
+      background: var(--alrio-beige);
+      color: var(--alrio-gris);
+      border: 1px solid var(--alrio-beige);
+      border-radius: 30px;
+      padding: 1.2rem 2.5rem;
+      font-size: 1rem;
+      font-family: var(--font-josefin);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+      transition: all 0.3s ease;
+    }
+
+    .btn-register-trigger:hover {
+      background: #f0dfc2;
+      transform: translateY(-2px);
+      box-shadow: 0 15px 30px rgba(0,0,0,0.4);
+    }
+
+    /* -------------------------------------------------------------
+       4. GALERÍA MASONRY
+       ------------------------------------------------------------- */
+    section.masonry-gallery-section {
+      width: 100%;
+      max-width: 1380px;
+      margin: 4rem auto;
+      padding: 0 1rem;
+    }
+
+    .section-header-title {
+      font-family: var(--font-abramo);
+      font-size: clamp(2.2rem, 3.8vw, 3.2rem);
+      margin-bottom: 2rem;
+      color: #ffffff;
+      text-align: center;
+    }
+
+    .masonry-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.8rem;
+    }
+
+    .masonry-item {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid var(--alrio-beige);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      cursor: pointer;
+      height: 380px;
+    }
+
+    .masonry-item img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+      filter: brightness(0.85);
+      transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), filter 0.5s ease;
+    }
+
+    .masonry-item:hover img {
+      transform: scale(1.05);
+      filter: brightness(0.95);
+    }
+
+    .masonry-hover-badge {
+      position: absolute;
+      bottom: 1.2rem;
+      left: 1.2rem;
+      right: 1.2rem;
+      background: rgba(41, 41, 41, 0.92);
+      border: 1px solid var(--alrio-beige);
+      backdrop-filter: blur(14px);
+      padding: 1rem 1.25rem;
+      border-radius: 14px;
+      opacity: 0;
+      transform: translateY(15px);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+      pointer-events: none;
+    }
+
+    .masonry-item:hover .masonry-hover-badge {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .masonry-hover-badge h4 {
+      font-family: var(--font-abramo);
+      font-size: 1.2rem;
+      color: #ffffff;
+      margin-bottom: 0.2rem;
+    }
+
+    /* PUNTO 4: TEXTO SECUNDARIO MÁS GRANDE EN LA TARJETA HOVER DE LA GALERÍA */
+    .masonry-hover-badge p {
+      font-family: var(--font-josefin);
+      font-size: 0.85rem;
+      letter-spacing: 0.1em;
+      color: var(--alrio-beige);
+      text-transform: uppercase;
+      font-weight: 500;
+    }
+
+    /* -------------------------------------------------------------
+       5. FOOTER
+       ------------------------------------------------------------- */
+    footer.zha-footer {
+      position: relative;
+      width: 100%;
+      max-width: 1380px;
+      margin: 4rem auto 2rem auto;
+      padding: 0 1rem;
+    }
+
+    .footer-frame {
+      position: relative;
+      width: 100%;
+      border-radius: 20px;
+      overflow: hidden;
+      background: rgba(41, 41, 41, 0.92);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--alrio-beige);
+      padding: 3.5rem 3.5rem 2.5rem 3.5rem;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    .footer-bg-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.35;
+      filter: brightness(0.85) contrast(1.1);
+      pointer-events: none;
+    }
+
+    .footer-content {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      gap: 2.5rem;
+    }
+
+    .footer-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+    }
+
+    .footer-logo-img {
+      height: 48px;
+      width: auto;
+      object-fit: contain;
+    }
+
+    .footer-nav-top {
+      display: flex;
+      gap: 2rem;
+      align-items: center;
+    }
+
+    .footer-nav-top a {
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 0.85rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      font-family: var(--font-josefin);
+      font-weight: 500;
+      opacity: 0.9;
+      display: inline-flex;
+      align-items: center;
+      line-height: 1;
+      transition: color 0.3s ease;
+    }
+
+    .footer-nav-top a:hover {
+      color: var(--alrio-beige);
+    }
+
+    /* PUNTO 4: TEXTO SECUNDARIO MÁS GRANDE EN EL DISCLAIMER DEL FOOTER */
+    .footer-disclaimer {
+      font-size: 0.92rem;
+      line-height: 1.65;
+      font-family: var(--font-josefin);
+      color: rgba(255, 255, 255, 0.9);
+      max-width: 1100px;
+      text-align: center;
+      margin: 0 auto;
+    }
+
+    .footer-bottom {
+      border-top: 1px solid rgba(227, 209, 179, 0.25);
+      padding-top: 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .footer-globe-icon {
+      width: 22px;
+      height: 22px;
+      fill: none;
+      stroke: #ffffff;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      opacity: 0.9;
+      transition: transform 0.3s ease, stroke 0.3s ease;
+    }
+
+    .footer-globe-icon:hover {
+      stroke: var(--alrio-beige);
+      transform: rotate(15deg);
+    }
+
+    .footer-nav-bottom {
+      display: flex;
+      gap: 1.8rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    /* PUNTO 4: TEXTOS SECUNDARIOS MÁS GRANDES EN EL FOOTER INFERIOR */
+    .footer-nav-bottom a, .footer-copyright {
+      color: #ffffff;
+      font-size: 0.82rem;
+      letter-spacing: 0.08em;
+      font-family: var(--font-josefin);
+      text-decoration: none;
+      text-transform: uppercase;
+      opacity: 0.85;
+    }
+
+    .footer-nav-bottom a:hover {
+      color: var(--alrio-beige);
+      opacity: 1;
+    }
+
+    /* -------------------------------------------------------------
+       6. MODALES (PUNTO 2: EXCELENTE ANIMACIÓN DE APERTURA)
+       ------------------------------------------------------------- */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 11, 14, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .modal-backdrop.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    /* PUNTO 2: ANIMACIÓN PULCRA Y ELEGANTE TIPO ZOOM-IN FADE AL ABRIR CUALQUIER MODAL */
+    .modal-card-registration,
+    .modal-card-detail,
+    .modal-card-viewer {
+      transform: scale(0.92) translateY(20px);
+      opacity: 0;
+      transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: transform, opacity;
+    }
+
+    .modal-backdrop.active .modal-card-registration.active,
+    .modal-backdrop.active .modal-card-detail[style*="display: flex"],
+    .modal-backdrop.active .modal-card-viewer.active {
+      transform: scale(1) translateY(0);
+      opacity: 1;
+    }
+
+    /* MODAL REGISTRO HUBSPOT */
+    .modal-card-registration {
+      background: #ffffff;
+      color: var(--alrio-gris);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 580px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 2.5rem 2.2rem;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.6);
+      position: relative;
+      border: 1px solid var(--alrio-beige);
+      display: none;
+    }
+
+    .modal-card-registration.active {
+      display: block;
+    }
+
+    .registration-modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid #eee;
+      padding-bottom: 1rem;
+    }
+
+    .registration-modal-header h3 {
+      font-family: var(--font-josefin);
+      font-size: 1.35rem;
+      color: var(--alrio-gris);
+      font-weight: 700;
+    }
+
+    .btn-reg-close {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid #ddd;
+      background: #f8f8f8;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      color: #333;
+      transition: background 0.2s ease;
+    }
+
+    .btn-reg-close:hover {
+      background: #eee;
+    }
+
+    .hubspot-white-wrapper {
+      width: 100%;
+    }
+
+    .hs-form fieldset {
+      border: none !important;
+      padding: 0 !important;
+      margin: 0 0 1rem 0 !important;
+    }
+
+    .hs-form label {
+      font-family: var(--font-josefin) !important;
+      font-size: 0.88rem !important;
+      color: #333333 !important;
+      font-weight: 600 !important;
+      margin-bottom: 0.3rem !important;
+      display: block !important;
+    }
+
+    .hs-form input[type="email"],
+    .hs-form input[type="text"] {
+      width: 100% !important;
+      background: #f5f5f7 !important;
+      border: 1px solid #cccccc !important;
+      border-radius: 10px !important;
+      padding: 0.8rem 1rem !important;
+      color: #111111 !important;
+      font-size: 0.9rem !important;
+      font-family: var(--font-josefin) !important;
+      outline: none !important;
+    }
+
+    .hs-form input[type="submit"],
+    .hs-button {
+      width: 100% !important;
+      background: var(--alrio-verde) !important;
+      border: 1px solid var(--alrio-verde) !important;
+      border-radius: 25px !important;
+      padding: 0.9rem !important;
+      color: var(--alrio-hueso) !important;
+      font-size: 0.95rem !important;
+      font-family: var(--font-josefin) !important;
+      cursor: pointer !important;
+      font-weight: 700 !important;
+      margin-top: 0.5rem !important;
+      transition: background 0.3s ease !important;
+    }
+
+    .hs-form input[type="submit"]:hover,
+    .hs-button:hover {
+      background: #23312a !important;
+    }
+
+    /* MODAL DETALLE PROYECTO */
+    .modal-card-detail {
+      background: var(--alrio-hueso);
+      color: var(--alrio-gris);
+      border-radius: 24px;
+      width: 100%;
+      max-width: 1050px;
+      height: 82vh;
+      max-height: 620px;
+      display: flex;
+      overflow: hidden;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.6);
+      border: 1px solid var(--alrio-beige);
+      position: relative;
+    }
+
+    /* PUNTO 3: INFORMACIÓN DE LA GALERÍA MÁS CENTRADA VIRTUALMENTE Y CON TEXTOS MÁS ARRIBA */
+    .modal-detail-left {
+      width: 38%;
+      padding: 3rem 2.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start; /* Ubica el contenido más arriba */
+      gap: 2.2rem;
+      border-right: 1px solid rgba(41, 41, 41, 0.1);
+      background: var(--alrio-hueso);
+      position: relative;
+    }
+
+    .modal-top-actions {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+      margin-bottom: 0.5rem;
+    }
+
+    .btn-modal-close {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: 1px solid rgba(41, 41, 41, 0.15);
+      background: rgba(0, 0, 0, 0.04);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      cursor: pointer;
+      color: var(--alrio-gris);
+      transition: background 0.2s ease;
+    }
+
+    .btn-modal-close:hover {
+      background: rgba(0, 0, 0, 0.1);
+    }
+
+    .btn-modal-gallery {
+      height: 44px;
+      padding: 0 1.25rem;
+      border-radius: 12px;
+      border: 1px solid rgba(41, 41, 41, 0.15);
+      background: rgba(0, 0, 0, 0.04);
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.78rem;
+      font-family: var(--font-josefin);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--alrio-gris);
+      transition: background 0.2s ease;
+    }
+
+    .btn-modal-gallery:hover {
+      background: rgba(0, 0, 0, 0.1);
+    }
+
+    .modal-detail-body h2 {
+      font-family: var(--font-josefin);
+      font-size: clamp(2rem, 3.2vw, 2.6rem);
+      line-height: 1.15;
+      margin-bottom: 1.8rem;
+      color: var(--alrio-gris);
+      font-weight: 700;
+    }
+
+    .modal-detail-info {
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+
+    /* PUNTO 4: TEXTOS SECUNDARIOS Y VALORES MÁS GRANDES DENTRO DEL MODAL */
+    .info-row {
+      font-family: var(--font-josefin);
+      font-size: 0.85rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(41, 41, 41, 0.7);
+      font-weight: 600;
+    }
+
+    .info-row span {
+      display: block;
+      color: var(--alrio-gris);
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-top: 0.25rem;
+      text-transform: uppercase;
+    }
+
+    .modal-detail-right {
+      width: 62%;
+      height: 100%;
+      position: relative;
+    }
+
+    .modal-detail-right img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .modal-card-viewer {
+      background: var(--alrio-hueso);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 1200px;
+      height: 85vh;
+      max-height: 700px;
+      padding: 1rem;
+      display: flex;
+      gap: 1rem;
+      position: relative;
+      border: 1px solid var(--alrio-beige);
+      box-shadow: 0 30px 80px rgba(0,0,0,0.7);
+      display: none;
+    }
+
+    .modal-card-viewer.active {
+      display: flex;
+    }
+
+    .btn-viewer-close {
+      position: absolute;
+      top: 2rem;
+      left: 2rem;
+      z-index: 20;
+      background: rgba(41, 41, 41, 0.7);
+      border: 1px solid var(--alrio-beige);
+      color: #ffffff;
+      padding: 0.5rem 1rem;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-family: var(--font-josefin);
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+    }
+
+    .viewer-main-img {
+      width: 55%;
+      height: 100%;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .viewer-main-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .viewer-secondary-img {
+      width: 45%;
+      height: 100%;
+      border-radius: 14px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .viewer-secondary-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .viewer-nav-controls {
+      position: absolute;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      display: flex;
+      gap: 0.5rem;
+      z-index: 20;
+    }
+
+    .btn-nav-arrow {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: rgba(41, 41, 41, 0.8);
+      border: 1px solid var(--alrio-beige);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1rem;
+      backdrop-filter: blur(8px);
+      transition: background 0.2s ease;
+    }
+
+    .btn-nav-arrow:hover {
+      background: var(--alrio-gris);
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 992px) {
+      header.site-header { padding: 1rem 1.5rem; }
+
+      div.stage { width: 96vw; height: 94vh; border-radius: 18px; }
+      div.story-overlay { padding: 4rem 1.5rem 2.5rem 1.5rem; }
+      
+      section.featured-banner,
+      section.news-section,
+      section.masonry-gallery-section,
+      footer.zha-footer {
+        padding: 0 0.5rem;
+      }
+
+      .banner-container,
+      .news-banner-frame {
+        width: 100%;
+      }
+
+      .news-banner-frame { padding: 2.5rem 1.8rem; flex-direction: column; text-align: center; }
+      .footer-frame { padding: 2rem 1.5rem 1.5rem 1.5rem; }
+      .modal-card-detail { flex-direction: column; height: 90vh; max-height: none; }
+      .modal-detail-left { width: 100%; height: 50%; padding: 1.5rem; }
+      .modal-detail-right { width: 100%; height: 50%; }
+      .modal-card-viewer { flex-direction: column; }
+      .viewer-main-img, .viewer-secondary-img { width: 100%; height: 50%; }
+    }
+
+    @media (max-width: 576px) {
+      section.featured-banner,
+      section.news-section,
+      section.masonry-gallery-section,
+      footer.zha-footer {
+        padding: 0 0.2rem;
+      }
+
+      .banner-container {
+        height: 70vh;
+        min-height: 440px;
+      }
+
+      .masonry-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .masonry-item {
+        height: 300px;
+      }
+
+      .hero-title-img { max-height: 55px; }
+      .hero-subtitle { font-size: 0.95rem; }
+      .hero-pills { gap: 0.4rem; }
+      .hero-pill { padding: 0.4rem 0.8rem; font-size: 0.72rem; }
+      .banner-title { font-size: 1.35rem; }
+      .footer-nav-top, .footer-nav-bottom { gap: 1rem; flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+
+  <!-- HUBSPOT EMBED FORM SCRIPT -->
+  <script charset="utf-8" type="text/javascript" src="//js.hsforms.net/forms/embed/v2.js"></script>
+</head>
+<body class="locked">
+
+  <!-- Fondo ambiental de atardecer -->
+  <img class="body-bg" src="assets/atardecer.png" alt="Gran Malecón Atardecer Background" />
+
+  <main class="site-shell">
+    
+    <!-- 1. HERO CINEMÁTICO -->
+    <section class="hero-section">
+      <div class="stage">
+        <div class="world">
+
+          <!-- IMÁGENES DE LAS VISTAS -->
+          <img class="scene-img img-fachada" src="assets/Vive Rio 4.jpg" alt="Fachada Alrío" />
+          <img class="scene-img img-lobby" src="assets/Lobby.png" alt="Lobby Principal" />
+          <img class="scene-img img-apto" src="assets/Apto tipo 2 (1).jpg" alt="Apartamento Modelo" />
+          <img class="scene-img img-oficina" src="assets/Renders oficinas con nota legal_01.jpg" alt="Espacios de Oficina" />
+
+          <!-- HEADER TRANSPARENTE -->
+          <header class="site-header">
+            <a class="site-logo-link" href="#">
+              <img class="site-logo-img" src="assets/LOGO ALRÍO_dorado.png" alt="ALRÍO Logo" />
+            </a>
+            
+            <div class="header-actions-right">
+              <button class="hamburger-btn" id="hamburgerBtn" aria-label="Abrir Menú">
+                <span></span>
+                <span></span>
+                <span></span>
+              </button>
+
+              <button class="language-switcher">
+                <svg class="globe-icon-small" viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.8" fill="none"></circle>
+                  <line x1="2" y1="12" x2="22" y2="12" stroke="currentColor" stroke-width="1.8"></line>
+                  <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" stroke="currentColor" stroke-width="1.8" fill="none"></path>
+                </svg>
+                ES ⌄
+              </button>
+            </div>
+          </header>
+
+          <!-- MENÚ DESPLEGABLE MÓVIL Y PC CON EXPANSIÓN CIRCULAR -->
+          <nav class="nav-menu-overlay" id="mobileMenu">
+            <div class="overlay-nav-links">
+              <a href="#proyecto" onclick="toggleMobileMenu()">PROYECTO</a>
+              <a href="#masonry" onclick="toggleMobileMenu()">GALERÍA</a>
+              <a href="#noticias" onclick="toggleMobileMenu()">NOTICIAS</a>
+            </div>
+          </nav>
+
+          <div class="story-overlay">
+            <div class="story-hero">
+              <div class="hero-title-wrapper">
+                <img class="hero-title-img" src="assets/LOGO ALRÍO_dorado.png" alt="ALRÍO" />
+              </div>
+
+              <!-- SUBTÍTULO MÁS GRANDE (PUNTO 4) -->
+              <p class="hero-subtitle" id="dynamic-subtitle">Un ícono de arquitectura moderna diseñado para conectar tu vida con el entorno.</p>
+              
+              <div class="hero-pills">
+                <button class="hero-pill active" id="pill-0" onclick="selectView(0)">Arquitectura</button>
+                <button class="hero-pill" id="pill-1" onclick="selectView(1)">Lobby & Accesos</button>
+                <button class="hero-pill" id="pill-2" onclick="selectView(2)">Apartamentos</button>
+                <button class="hero-pill" id="pill-3" onclick="selectView(3)">Business Center</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. SECCIÓN INTERMEDIA: SLIDER DE VIDEOS -->
+    <section class="featured-banner reveal-on-scroll" id="proyecto">
+      <div class="banner-container">
+        
+        <div class="banner-slide active" id="slide-0">
+          <video autoplay loop muted playsinline>
+            <source src="assets/video1.mp4" type="video/mp4" />
+          </video>
+          <div class="banner-overlay">
+            <p class="banner-tag">Experiencia Alrío</p>
+            <h2 class="banner-title">Propuesta arquitectónica final para el desarrollo de Alrío revelada</h2>
+          </div>
+        </div>
+
+        <div class="banner-slide" id="slide-1">
+          <video autoplay loop muted playsinline>
+            <source src="assets/video2.mp4" type="video/mp4" />
+          </video>
+          <div class="banner-overlay">
+            <p class="banner-tag">Diseño & Entorno</p>
+            <h2 class="banner-title">Un recorrido visual por el futuro ícono residencial frente al río</h2>
+          </div>
+        </div>
+
+        <div class="banner-dots">
+          <div class="banner-dot active" onclick="switchVideoSlide(0)"></div>
+          <div class="banner-dot" onclick="switchVideoSlide(1)"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. NOVEDADES -->
+    <section class="news-section reveal-on-scroll" id="noticias">
+      <h2 class="news-section-title">Novedades</h2>
+      
+      <div class="news-banner-frame">
+        <img class="news-banner-bg" src="assets/atardecer.png" alt="Atardecer Alrío" />
+        
+        <div class="news-banner-content">
+          <p class="news-banner-tag">MUY PRONTO EN EL GRAN MALECÓN</p>
+          <h3 class="news-banner-headline">Mantente al día con los últimos avances y novedades de Alrío.</h3>
+          <p class="news-banner-desc">Muy pronto, una exclusiva forma de vivir frente al río. Apartamentos exclusivos en el Gran Malecón de Barranquilla.</p>
+        </div>
+
+        <div class="news-banner-action">
+          <button class="btn-register-trigger" onclick="openRegistrationModal()">Regístrate aquí ↓</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. GALERÍA UNIFICADA EN GRID SIMÉTRICO DE 2X2 -->
+    <section class="masonry-gallery-section reveal-on-scroll" id="masonry">
+      <h2 class="section-header-title">Galería Alrío</h2>
+      
+      <div class="masonry-grid">
+        
+        <div class="masonry-item" onclick="openDetailModal('Fachada Alrío', 'Barranquilla, Colombia', 'assets/Vive Rio 4.jpg')">
+          <img src="assets/Vive Rio 4.jpg" alt="Proyecto Fachada" />
+          <div class="masonry-hover-badge">
+            <h4>Fachada Alrío</h4>
+            <p>Barranquilla, Colombia</p>
+          </div>
+        </div>
+
+        <div class="masonry-item" onclick="openDetailModal('Lobby Principal', 'Barranquilla, Colombia', 'assets/Lobby.png')">
+          <img src="assets/Lobby.png" alt="Lobby Interior" />
+          <div class="masonry-hover-badge">
+            <h4>Lobby Principal</h4>
+            <p>Barranquilla, Colombia</p>
+          </div>
+        </div>
+
+        <div class="masonry-item" onclick="openDetailModal('Residencia Malecón', 'Barranquilla, Colombia', 'assets/Apto tipo 2 (1).jpg')">
+          <img src="assets/Apto tipo 2 (1).jpg" alt="Apartamento Modelo" />
+          <div class="masonry-hover-badge">
+            <h4>Residencia Malecón</h4>
+            <p>Barranquilla, Colombia</p>
+          </div>
+        </div>
+
+        <div class="masonry-item" onclick="openDetailModal('Business Hub Alrío', 'Barranquilla, Colombia', 'assets/Renders oficinas con nota legal_01.jpg')">
+          <img src="assets/Renders oficinas con nota legal_01.jpg" alt="Oficinas Corporativas" />
+          <div class="masonry-hover-badge">
+            <h4>Business Hub Alrío</h4>
+            <p>Barranquilla, Colombia</p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 5. FOOTER -->
+    <footer class="zha-footer reveal-on-scroll">
+      <div class="footer-frame">
+        <img class="footer-bg-img" src="assets/atardecer.png" alt="Footer Background" />
+        
+        <div class="footer-content">
+          <div class="footer-top">
+            <img class="footer-logo-img" src="assets/LOGO ALRÍO_dorado.png" alt="ALRÍO Logo" />
+            
+            <nav class="footer-nav-top">
+              <a href="#proyecto">CONTACTO</a>
+              <a href="#masonry">PROYECTOS ↗</a>
+              <a href="#noticias">REPORTES</a>
+              <a href="#">ESPECIALIDADES</a>
+            </nav>
+          </div>
+
+          <p class="footer-disclaimer">
+            "ALRÍO" y sus diseños arquitectónicos son marcas registradas de la constructora. Las imágenes y renders aquí presentados son una interpretación artística representativa del proyecto y pueden presentar variaciones en el producto final.
+          </p>
+
+          <div class="footer-bottom">
+            <a href="#" aria-label="Idioma">
+              <svg class="footer-globe-icon" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="2" y1="12" x2="22" y2="12"></line>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+              </svg>
+            </a>
+            
+            <div class="footer-nav-bottom">
+              <a href="#">POLÍTICA DE PRIVACIDAD</a>
+              <a href="#">TÉRMINOS DE USO</a>
+              <a href="#">SOSTENIBILIDAD</a>
+              <a href="#">CENTRO DE MEDIOS</a>
+              <span class="footer-copyright">©2026 ALRÍO</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+  </main>
+
+  <!-- 6. VENTANAS EMERGENTES / MODALES INTERACTIVOS -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    
+    <!-- MODAL REGISTRO HUBSPOT -->
+    <div class="modal-card-registration" id="modalRegistration">
+      <div class="registration-modal-header">
+        <h3>Regístrate en Alrío</h3>
+        <button class="btn-reg-close" onclick="closeModal()">✕</button>
+      </div>
+
+      <div class="hubspot-white-wrapper" id="hubspotModalContainer"></div>
+    </div>
+
+    <!-- MODAL DETALLE PROYECTO (PUNTO 3 Y 4: TEXTOS MÁS ARRIBA, MEJOR CENTRADOS Y SECUNDARIOS MÁS GRANDES) -->
+    <div class="modal-card-detail" id="modalDetail">
+      <div class="modal-detail-left">
+        <div class="modal-top-actions">
+          <button class="btn-modal-close" onclick="closeModal()">✕</button>
+          <button class="btn-modal-gallery" onclick="openViewerModal()">🗂 GALLERY</button>
+        </div>
+
+        <div class="modal-detail-body">
+          <h2 id="modalTitle">Fachada Alrío</h2>
+          <div class="modal-detail-info">
+            <div class="info-row">UBICACIÓN <span id="modalLoc">Barranquilla, Colombia</span></div>
+            <div class="info-row">CATEGORÍA <span>PROYECTO RESIDENCIAL</span></div>
+            <div class="info-row">PERÍODO <span>2024 - 2026</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-detail-right">
+        <img id="modalImg" src="assets/Vive Rio 4.jpg" alt="Proyecto Detalle" />
+      </div>
+    </div>
+
+    <!-- MODAL VISOR GALERÍA EXTENDIDA -->
+    <div class="modal-card-viewer" id="modalViewer">
+      <button class="btn-viewer-close" onclick="closeViewerModal()">✕ Close</button>
+
+      <div class="viewer-main-img">
+        <img id="viewerMainImg" src="assets/Vive Rio 4.jpg" alt="Vista Principal" />
+      </div>
+
+      <div class="viewer-secondary-img">
+        <img id="viewerSecImg" src="assets/Lobby.png" alt="Vista Secundaria" />
+        <div class="viewer-nav-controls">
+          <button class="btn-nav-arrow" onclick="prevViewerImage()">←</button>
+          <button class="btn-nav-arrow" onclick="nextViewerImage()">→</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    /* -------------------------------------------------------------
+       1. LÓGICA DE EXPANSIÓN CIRCULAR RIPPLE PARA MENÚ HAMBURGUESA
+       ------------------------------------------------------------- */
+    const menuBtn = document.getElementById('hamburgerBtn');
+    const menuNav = document.getElementById('mobileMenu');
+
+    function updateMenuRippleOrigin() {
+      if (!menuBtn || !menuNav) return;
+      const rect = menuBtn.getBoundingClientRect();
+      const xPercent = ((rect.left + rect.width / 2) / window.innerWidth) * 100;
+      const yPercent = ((rect.top + rect.height / 2) / window.innerHeight) * 100;
+      menuNav.style.setProperty('--x', `${xPercent}%`);
+      menuNav.style.setProperty('--y', `${yPercent}%`);
+    }
+
+    function toggleMobileMenu() {
+      if (!menuBtn || !menuNav) return;
+      updateMenuRippleOrigin();
+      menuBtn.classList.toggle('is-active');
+      menuNav.classList.toggle('is-active');
+    }
+
+    if (menuBtn) {
+      menuBtn.addEventListener('click', toggleMobileMenu);
+    }
+
+    /* -------------------------------------------------------------
+       2. LÓGICA DE HERO Y CAMBIO DE VISTAS AL CLICK
+       ------------------------------------------------------------- */
+    let internalProgress = 0;
+    let isInternalLocked = true;
+
+    const body = document.body;
+    const imgFachada = document.querySelector(".img-fachada");
+    const imgLobby = document.querySelector(".img-lobby");
+    const imgApto = document.querySelector(".img-apto");
+    const imgOficina = document.querySelector(".img-oficina");
+    
+    const subtitle = document.getElementById("dynamic-subtitle");
+    const pills = [
+      document.getElementById("pill-0"),
+      document.getElementById("pill-1"),
+      document.getElementById("pill-2"),
+      document.getElementById("pill-3")
+    ];
+
+    const subtitlesText = [
+      "Un ícono de arquitectura moderna diseñado para conectar tu vida con el entorno.",
+      "Lobby de doble altura con acabados en mármol y texturas sofisticadas.",
+      "Espacios privados con iluminación natural, elegancia y distribución eficiente.",
+      "Business Center y ambientes corporativos adaptados a las nuevas dinámicas laborales."
+    ];
+
+    function updatePills(activeIndex) {
+      pills.forEach((pill, idx) => {
+        if (idx === activeIndex) {
+          pill.classList.add("active");
+        } else {
+          pill.classList.remove("active");
+        }
+      });
+      subtitle.textContent = subtitlesText[activeIndex];
+    }
+
+    function selectView(index) {
+      if (index === 0) internalProgress = 0;
+      else if (index === 1) internalProgress = 0.33;
+      else if (index === 2) internalProgress = 0.66;
+      else if (index === 3) internalProgress = 1.0;
+      
+      updateInternalViews();
+    }
+
+    function updateInternalViews() {
+      if (internalProgress <= 0.33) {
+        let p = internalProgress / 0.33;
+        imgFachada.style.transform = `scale(${1 + p * 1.5})`;
+        imgFachada.style.opacity = Math.max(0, 1 - p * 1.5);
+        
+        imgLobby.style.transform = `scale(${1.15 - p * 0.15})`;
+        imgLobby.style.opacity = 1;
+        
+        imgApto.style.opacity = 0;
+        imgOficina.style.opacity = 0;
+
+        updatePills(internalProgress >= 0.3 ? 1 : 0);
+      } 
+      else if (internalProgress > 0.33 && internalProgress <= 0.66) {
+        let p = (internalProgress - 0.33) / 0.33;
+        imgFachada.style.opacity = 0;
+        
+        imgLobby.style.transform = `scale(${1 + p * 1.5})`;
+        imgLobby.style.opacity = Math.max(0, 1 - p * 1.5);
+        
+        imgApto.style.transform = `scale(${1.15 - p * 0.15})`;
+        imgApto.style.opacity = 1;
+
+        imgOficina.style.opacity = 0;
+
+        updatePills(p >= 0.5 ? 2 : 1);
+      } 
+      else {
+        let p = (internalProgress - 0.66) / 0.34;
+        imgFachada.style.opacity = 0;
+        imgLobby.style.opacity = 0;
+
+        imgApto.style.transform = `scale(${1 + p * 1.5})`;
+        imgApto.style.opacity = Math.max(0, 1 - p * 1.5);
+
+        imgOficina.style.transform = `scale(${1.1 - p * 0.1})`;
+        imgOficina.style.opacity = 1;
+
+        updatePills(3);
+      }
+    }
+
+    window.addEventListener("wheel", (e) => {
+      const scrollPosition = window.scrollY || document.documentElement.scrollTop;
+
+      if (scrollPosition === 0 && isInternalLocked) {
+        const delta = e.deltaY * 0.0004;
+        
+        if (delta > 0 && internalProgress < 1) {
+          internalProgress = Math.min(1, internalProgress + delta);
+          updateInternalViews();
+          
+          if (internalProgress >= 1) {
+            isInternalLocked = false;
+            body.classList.remove("locked");
+          }
+        } else if (delta < 0 && internalProgress > 0) {
+          internalProgress = Math.max(0, internalProgress + delta);
+          updateInternalViews();
+        }
+      } 
+      else if (scrollPosition === 0 && !isInternalLocked && e.deltaY < 0) {
+        isInternalLocked = true;
+        body.classList.add("locked");
+      }
+    }, { passive: false });
+
+    let touchY = 0;
+    window.addEventListener("touchstart", (e) => {
+      touchY = e.touches[0].clientY;
+    });
+
+    window.addEventListener("touchmove", (e) => {
+      const scrollPosition = window.scrollY || document.documentElement.scrollTop;
+
+      if (scrollPosition === 0 && isInternalLocked) {
+        const currentY = e.touches[0].clientY;
+        const delta = (touchY - currentY) * 0.0008;
+        touchY = currentY;
+
+        if (delta > 0 && internalProgress < 1) {
+          internalProgress = Math.min(1, internalProgress + delta);
+          updateInternalViews();
+          if (internalProgress >= 1) {
+            isInternalLocked = false;
+            body.classList.remove("locked");
+          }
+        } else if (delta < 0 && internalProgress > 0) {
+          internalProgress = Math.max(0, internalProgress + delta);
+          updateInternalViews();
+        }
+      }
+    });
+
+    /* -------------------------------------------------------------
+       3. REVELADO PROGRESIVO DE CONTENIDO AL SCROLL
+       ------------------------------------------------------------- */
+    document.addEventListener("DOMContentLoaded", () => {
+      const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("revealed");
+          }
+        });
+      }, { threshold: 0.1 });
+
+      document.querySelectorAll(".reveal-on-scroll").forEach(el => revealObserver.observe(el));
+    });
+
+    /* -------------------------------------------------------------
+       4. SLIDER DE VIDEOS
+       ------------------------------------------------------------- */
+    let currentVideoIndex = 0;
+    const videoSlides = document.querySelectorAll(".banner-slide");
+    const videoDots = document.querySelectorAll(".banner-dot");
+
+    function switchVideoSlide(index) {
+      currentVideoIndex = index;
+
+      videoSlides.forEach((slide, idx) => {
+        if (idx === index) {
+          slide.classList.add("active");
+          const video = slide.querySelector("video");
+          if (video) video.play();
+        } else {
+          slide.classList.remove("active");
+        }
+      });
+
+      videoDots.forEach((dot, idx) => {
+        if (idx === index) {
+          dot.classList.add("active");
+        } else {
+          dot.classList.remove("active");
+        }
+      });
+    }
+
+    setInterval(() => {
+      let nextIndex = (currentVideoIndex + 1) % videoSlides.length;
+      switchVideoSlide(nextIndex);
+    }, 8000);
+
+    /* -------------------------------------------------------------
+       5. MODALES INTERACTIVOS Y HUBSPOT FORM
+       ------------------------------------------------------------- */
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    const modalDetail = document.getElementById("modalDetail");
+    const modalViewer = document.getElementById("modalViewer");
+    const modalRegistration = document.getElementById("modalRegistration");
+    
+    const modalTitle = document.getElementById("modalTitle");
+    const modalLoc = document.getElementById("modalLoc");
+    const modalImg = document.getElementById("modalImg");
+
+    const viewerMainImg = document.getElementById("viewerMainImg");
+    const viewerSecImg = document.getElementById("viewerSecImg");
+
+    const galleryImagesList = [
+      "assets/Vive Rio 4.jpg",
+      "assets/Lobby.png",
+      "assets/Apto tipo 2 (1).jpg",
+      "assets/Renders oficinas con nota legal_01.jpg",
+      "assets/atardecer.png"
+    ];
+    let currentViewerIdx = 0;
+
+    function openRegistrationModal() {
+      modalDetail.style.display = "none";
+      modalViewer.classList.remove("active");
+      modalRegistration.classList.add("active");
+      modalBackdrop.classList.add("active");
+
+      const container = document.getElementById("hubspotModalContainer");
+      if (container && container.children.length === 0 && window.hbspt) {
+        hbspt.forms.create({
+          portalId: "8678656",
+          formId: "1ad6e7f9-fff4-4428-b08c-d4d1f33e3500",
+          region: "na1",
+          target: "#hubspotModalContainer"
+        });
+      }
+    }
+
+    function openDetailModal(title, loc, imgUrl) {
+      modalTitle.textContent = title;
+      modalLoc.textContent = loc;
+      modalImg.src = imgUrl;
+
+      viewerMainImg.src = imgUrl;
+
+      modalRegistration.classList.remove("active");
+      modalDetail.style.display = "flex";
+      modalViewer.classList.remove("active");
+      modalBackdrop.classList.add("active");
+    }
+
+    function closeModal() {
+      modalBackdrop.classList.remove("active");
+      modalRegistration.classList.remove("active");
+      modalViewer.classList.remove("active");
+    }
+
+    function openViewerModal() {
+      modalDetail.style.display = "none";
+      modalViewer.classList.add("active");
+    }
+
+    function closeViewerModal() {
+      modalViewer.classList.remove("active");
+      modalDetail.style.display = "flex";
+    }
+
+    function prevViewerImage() {
+      currentViewerIdx = (currentViewerIdx - 1 + galleryImagesList.length) % galleryImagesList.length;
+      viewerSecImg.src = galleryImagesList[currentViewerIdx];
+    }
+
+    function nextViewerImage() {
+      currentViewerIdx = (currentViewerIdx + 1) % galleryImagesList.length;
+      viewerSecImg.src = galleryImagesList[currentViewerIdx];
+    }
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeModal();
+      }
+    });
+  </script>
+</body>
+</html>
