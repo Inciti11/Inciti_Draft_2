@@ -82,7 +82,7 @@ body.menu-abierto::before{content:"";position:fixed;inset:0;z-index:24;backgroun
 .banner-txt p{font-size:18px}.banner-txt h2{font-size:clamp(36px,5vw,72px);font-weight:300;margin:6px 0 22px}
 .solo .banner-txt p,.solo .banner-txt h2{display:none}
 .solo .banner-txt{max-width:none;text-align:center}
-/* cifras */
+/* pliegue superior redondeado (inicio e interiores) */
 .hoja{position:relative;z-index:2;margin-top:-36px;background:var(--arena);border-radius:36px 36px 0 0}
 .cifras dl{width:min(1240px,100% - 40px);margin:auto;padding:clamp(44px,6vw,80px) 0;display:grid;grid-template-columns:repeat(4,1fr);gap:32px}
 .cifras dl>div{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:10px}
@@ -213,12 +213,18 @@ footer{background:#3a6095 url(../img/pie-fondo.webp) center bottom/cover;color:#
 .titular>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
 .titular::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#122642b3,#12264200 34%),linear-gradient(0deg,#122642f2,#122642a6 46%,#12264226)}
 .titular.clara::after{background:linear-gradient(80deg,#122642f5 20%,#122642c7 48%,#12264266)}
-.titular .ancho{padding:150px 0 clamp(48px,7vw,84px)}.titular p{max-width:66ch;margin-top:20px;font-size:19px}
-/* misma curva que portada → cifras en inicio */
-main>.titular+section{position:relative;z-index:2;margin-top:-36px;border-radius:36px 36px 0 0;background:#fff}
-main>.titular+section.texto-foto.arena{background:var(--arena)}
+.titular .ancho{padding:150px 0 clamp(56px,7vw,96px)}.titular p{max-width:66ch;margin-top:20px;font-size:19px}
+/* tras .titular: curva como inicio; .caso a sangre sin curva (foto de obra) */
+main>.titular+section:not(.caso){position:relative;z-index:2;margin-top:-36px;border-radius:36px 36px 0 0;background:#fff}
+main>.titular+section.texto-foto.arena,main>.titular+section.hoja{background:var(--arena)}
 main>.titular+section.software:not(.blanco){background:#e7eef7}
-main>.titular+section.caso{background:var(--azul);overflow:hidden}
+main>.titular+section.caso{margin-top:0;border-radius:0;z-index:1;background:var(--azul)}
+/* más pliegues en vistas de servicios */
+section.caso+section.texto-foto,section.texto-foto:not(.arena)+section.texto-foto.arena,section.texto-foto:not(.arena)+section.directo,section.texto-foto+section.hoja,section.servicios+section.software,section.directo+section.asesores{position:relative;z-index:2;margin-top:-36px;border-radius:36px 36px 0 0}
+section.caso+section.texto-foto{background:#fff}
+section.texto-foto:not(.arena)+section.texto-foto.arena,section.texto-foto+section.hoja,section.texto-foto:not(.arena)+section.directo{background:var(--arena)}
+section.servicios+section.software{background:#e7eef7}
+section.directo+section.asesores{background:var(--arena)}
 .texto-foto{padding-block:var(--aire)}.arena,.banco{background:var(--arena)}
 .dos{display:grid;grid-template-columns:1fr 1fr;gap:clamp(36px,6vw,90px);align-items:center}
 .dos>img{width:100%;aspect-ratio:5/4;object-fit:cover;border-radius:var(--r)}
@@ -226,7 +232,7 @@ main>.titular+section.caso{background:var(--azul);overflow:hidden}
 .dos p+.btn{margin-top:26px}.software .dos>img{object-fit:contain;aspect-ratio:auto}.software.blanco{background:#fff}
 .marca-soft{height:110px;width:auto;margin-bottom:24px}
 .sin-aire{padding-top:0!important}.nosotros.sin-aire+section{margin-top:0}
-.banco{margin:0;border-radius:0;padding-block:clamp(56px,8vw,110px)}.enorme{font-size:clamp(96px,17vw,220px);font-weight:300;line-height:.9;letter-spacing:-.05em;color:var(--azul)}
+.banco{padding-block:clamp(56px,8vw,110px)}.enorme{font-size:clamp(96px,17vw,220px);font-weight:300;line-height:.9;letter-spacing:-.05em;color:var(--azul)}
 .soluciones{background:#e7eef7;padding-block:var(--aire)}.soluciones h2{max-width:20ch}
 .cinco{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-top:48px}
 .cinco a{display:flex;flex-direction:column;justify-content:space-between;gap:44px;min-height:200px;padding:26px 24px;border-radius:24px;background:#fff;color:var(--hondo);text-decoration:none;font-size:20px;line-height:1.25;transition:background .2s,color .2s}.cinco a:hover{background:var(--hondo);color:#fff}.cinco .ic{width:42px;height:38px;color:var(--azul)}.cinco a:hover .ic{color:#fff}
